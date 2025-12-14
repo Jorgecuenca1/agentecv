@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ agent.nombre }} - AgenteCV{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-robot"></i> {{ agent.nombre }}</h2>
+    <div class="btn-group">
+        <a href="{% url 'select_resumes' agent.pk %}" class="btn btn-success">
+            <i class="bi bi-play-fill"></i> Evaluar CVs
+        </a>
+        <a href="{% url 'agent_edit' agent.pk %}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        <a href="{% url 'agent_delete' agent.pk %}" class="btn btn-outline-danger">
+            <i class="bi bi-trash"></i> Eliminar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Configuracion del Agente</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-primary">Puesto Vacante</h6>
+                <p>{{ agent.puesto_vacante }}</p>
+
+                {% if agent.descripcion %}
+                <h6 class="text-primary">Descripcion</h6>
+                <p>{{ agent.descripcion }}</p>
+                {% endif %}
+
+                <h6 class="text-primary">Criterios de Evaluacion</h6>
+                <p>{{ agent.criterios_evaluacion|linebreaks }}</p>
+
+                {% if agent.requisitos_obligatorios %}
+                <h6 class="text-primary">Requisitos Obligatorios</h6>
+                <p>{{ agent.requisitos_obligatorios|linebreaks }}</p>
+                {% endif %}
+
+                {% if agent.requisitos_deseables %}
+                <h6 class="text-primary">Requisitos Deseables</h6>
+                <p>{{ agent.requisitos_deseables|linebreaks }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if evaluations %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Ultimas Evaluaciones</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Candidato</th>
+                                <th>Puntuacion</th>
+                                <th>Recomendacion</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for eval in evaluations %}
+                            <tr>
+                                <td>{{ eval.resume.nombre_completo }}</td>
+                                <td>
+                                    <span class="badge {% if eval.puntuacion >= 70 %}bg-success{% elif eval.puntuacion >= 50 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ eval.puntuacion }}/100
+                                    </span>
+                                </td>
+                                <td>{{ eval.get_recomendacion_display }}</td>
+                                <td>{{ eval.fecha_evaluacion|date:"d/m/Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Pesos de Evaluacion</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Experiencia</span>
+                        <span>{{ agent.peso_experiencia }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: {{ agent.peso_experiencia }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Educacion</span>
+                        <span>{{ agent.peso_educacion }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" style="width: {{ agent.peso_educacion }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Habilidades</span>
+                        <span>{{ agent.peso_habilidades }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info" style="width: {{ agent.peso_habilidades }}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between">
+                        <span>Otros</span>
+                        <span>{{ agent.peso_otros }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-warning" style="width: {{ agent.peso_otros }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Estado</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>RAG:</strong> 
+                    {% if agent.usar_rag %}
+                    <span class="badge bg-success">Activado</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Desactivado</span>
+                    {% endif %}
+                </p>
+                <p><strong>Creado:</strong> {{ agent.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                <p class="mb-0"><strong>Actualizado:</strong> {{ agent.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

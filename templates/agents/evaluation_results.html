@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Resultados - AgenteCV{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-trophy"></i> Resultados de Evaluacion</h2>
+<div class="card mb-4">
+    <div class="card-body bg-light">
+        <h5>{{ session.nombre_sesion }}</h5>
+        <p class="mb-0">Agente: <strong>{{ session.agent.nombre }}</strong> | Puesto: <strong>{{ session.agent.puesto_vacante }}</strong></p>
+    </div>
+</div>
+{% if evaluations %}
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">Ranking de Candidatos</h5></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr><th>#</th><th>Candidato</th><th>Puntuacion</th><th>Exp.</th><th>Edu.</th><th>Hab.</th><th>Recomendacion</th><th>Acciones</th></tr>
+                </thead>
+                <tbody>
+                    {% for eval in evaluations %}
+                    <tr>
+                        <td><span class="badge {% if forloop.counter <= 3 %}bg-warning{% else %}bg-secondary{% endif %}">{{ forloop.counter }}</span></td>
+                        <td><strong>{{ eval.resume.nombre_completo }}</strong><br><small class="text-muted">{{ eval.resume.titulo_profesional }}</small></td>
+                        <td><span class="badge fs-6 {% if eval.puntuacion >= 70 %}bg-success{% elif eval.puntuacion >= 50 %}bg-warning{% else %}bg-danger{% endif %}">{{ eval.puntuacion }}/100</span></td>
+                        <td>{{ eval.puntuacion_experiencia }}</td>
+                        <td>{{ eval.puntuacion_educacion }}</td>
+                        <td>{{ eval.puntuacion_habilidades }}</td>
+                        <td><span class="badge {% if eval.recomendacion == 'recomendado' %}bg-success{% elif eval.recomendacion == 'con_reservas' %}bg-warning{% else %}bg-danger{% endif %}">{{ eval.get_recomendacion_display }}</span></td>
+                        <td><button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#modal{{ eval.pk }}"><i class="bi bi-eye"></i></button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% for eval in evaluations %}
+<div class="modal fade" id="modal{{ eval.pk }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">{{ eval.resume.nombre_completo }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6 text-center">
+                        <h4>Puntuacion</h4>
+                        <span class="display-1 {% if eval.puntuacion >= 70 %}text-success{% elif eval.puntuacion >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ eval.puntuacion }}</span>/100
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Experiencia:</strong> {{ eval.puntuacion_experiencia }}/100</p>
+                        <p><strong>Educacion:</strong> {{ eval.puntuacion_educacion }}/100</p>
+                        <p><strong>Habilidades:</strong> {{ eval.puntuacion_habilidades }}/100</p>
+                        <p><strong>Otros:</strong> {{ eval.puntuacion_otros }}/100</p>
+                    </div>
+                </div>
+                <h6 class="text-success"><i class="bi bi-check-circle"></i> Fortalezas</h6>
+                <p>{{ eval.fortalezas }}</p>
+                <h6 class="text-danger"><i class="bi bi-x-circle"></i> Debilidades</h6>
+                <p>{{ eval.debilidades }}</p>
+                <h6><i class="bi bi-chat-left-text"></i> Justificacion</h6>
+                <p>{{ eval.justificacion }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="alert alert-info">No hay evaluaciones para mostrar.</div>
+{% endif %}
+<div class="mt-4">
+    <a href="{% url 'dashboard' %}" class="btn btn-primary"><i class="bi bi-house"></i> Volver al Dashboard</a>
+    <a href="{% url 'select_resumes' session.agent.pk %}" class="btn btn-success"><i class="bi bi-plus"></i> Nueva Evaluacion</a>
+</div>
+{% endblock %}

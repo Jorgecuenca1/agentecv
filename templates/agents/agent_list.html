@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Agentes - AgenteCV{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-robot"></i> Mis Agentes</h2>
+    <a href="{% url 'agent_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nuevo Agente
+    </a>
+</div>
+
+{% if agents %}
+<div class="row g-4">
+    {% for agent in agents %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 card-hover">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-robot text-primary"></i> {{ agent.nombre }}
+                </h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ agent.puesto_vacante }}</h6>
+                <p class="card-text small">{{ agent.criterios_evaluacion|truncatechars:100 }}</p>
+                <div class="mb-2">
+                    {% if agent.usar_rag %}
+                    <span class="badge bg-info"><i class="bi bi-database"></i> RAG Activado</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="btn-group w-100">
+                    <a href="{% url 'agent_detail' agent.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-eye"></i> Ver
+                    </a>
+                    <a href="{% url 'select_resumes' agent.pk %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-play-fill"></i> Evaluar
+                    </a>
+                    <a href="{% url 'agent_edit' agent.pk %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-robot text-muted" style="font-size: 5rem;"></i>
+    <h4 class="mt-3">No tienes agentes creados</h4>
+    <p class="text-muted">Crea tu primer agente para comenzar a evaluar hojas de vida</p>
+    <a href="{% url 'agent_create' %}" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-circle"></i> Crear mi primer agente
+    </a>
+</div>
+{% endif %}
+{% endblock %}

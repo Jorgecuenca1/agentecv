@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - AgenteCV{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-robot"></i> {{ title }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <h5 class="text-primary"><i class="bi bi-info-circle"></i> Informacion Basica</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombre del Agente *</label>
+                                {{ form.nombre }}
+                                {% if form.nombre.errors %}<small class="text-danger">{{ form.nombre.errors.0 }}</small>{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Puesto Vacante *</label>
+                                {{ form.puesto_vacante }}
+                                {% if form.puesto_vacante.errors %}<small class="text-danger">{{ form.puesto_vacante.errors.0 }}</small>{% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descripcion</label>
+                            {{ form.descripcion }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="text-primary"><i class="bi bi-list-check"></i> Criterios de Evaluacion</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Criterios de Evaluacion *</label>
+                            {{ form.criterios_evaluacion }}
+                            <small class="text-muted">Describe las cualidades y caracteristicas que buscas en el candidato ideal</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Requisitos Obligatorios</label>
+                            {{ form.requisitos_obligatorios }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Requisitos Deseables</label>
+                            {{ form.requisitos_deseables }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="text-primary"><i class="bi bi-sliders"></i> Pesos de Evaluacion</h5>
+                        <p class="text-muted small">Los pesos deben sumar exactamente 100%</p>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Experiencia</label>
+                                {{ form.peso_experiencia }}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Educacion</label>
+                                {{ form.peso_educacion }}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Habilidades</label>
+                                {{ form.peso_habilidades }}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Otros</label>
+                                {{ form.peso_otros }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="text-primary"><i class="bi bi-database"></i> Configuracion Avanzada</h5>
+                        <div class="form-check mb-3">
+                            {{ form.usar_rag }}
+                            <label class="form-check-label" for="id_usar_rag">
+                                <strong>Activar RAG</strong> - El agente usara el contexto de otros CVs para hacer comparaciones mas inteligentes
+                            </label>
+                        </div>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Guardar Agente
+                        </button>
+                        <a href="{% url 'agent_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - AgenteCV{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    <a href="{% url 'agent_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nuevo Agente
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-white-50">Mis Agentes</h6>
+                        <h2 class="mb-0">{{ agents.count }}</h2>
+                    </div>
+                    <i class="bi bi-robot" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-white-50">CVs Disponibles</h6>
+                        <h2 class="mb-0">{{ total_resumes }}</h2>
+                    </div>
+                    <i class="bi bi-file-person" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-white-50">Evaluaciones</h6>
+                        <h2 class="mb-0">{{ sessions.count }}</h2>
+                    </div>
+                    <i class="bi bi-list-check" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-robot"></i> Mis Agentes</h5>
+                <a href="{% url 'agent_list' %}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+            </div>
+            <div class="card-body">
+                {% if agents %}
+                <div class="list-group list-group-flush">
+                    {% for agent in agents %}
+                    <a href="{% url 'agent_detail' agent.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ agent.nombre }}</strong><br>
+                            <small class="text-muted">{{ agent.puesto_vacante }}</small>
+                        </div>
+                        {% if agent.usar_rag %}
+                        <span class="badge bg-info">RAG</span>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No tienes agentes creados aun.</p>
+                <div class="text-center">
+                    <a href="{% url 'agent_create' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Crear mi primer agente
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Evaluaciones Recientes</h5>
+                <a href="{% url 'session_list' %}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+            </div>
+            <div class="card-body">
+                {% if sessions %}
+                <div class="list-group list-group-flush">
+                    {% for session in sessions %}
+                    <a href="{% url 'evaluation_results' session.pk %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ session.nombre_sesion|truncatechars:30 }}</strong>
+                            {% if session.completada %}
+                            <span class="badge bg-success">Completada</span>
+                            {% else %}
+                            <span class="badge bg-warning">En progreso</span>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">{{ session.fecha_inicio|date:"d/m/Y H:i" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No has realizado evaluaciones aun.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Como empezar</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-center p-3">
+                    <span class="badge bg-primary rounded-pill fs-5">1</span>
+                    <h6 class="mt-2">Crea un Agente</h6>
+                    <p class="text-muted small">Define los criterios del puesto que necesitas cubrir</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3">
+                    <span class="badge bg-primary rounded-pill fs-5">2</span>
+                    <h6 class="mt-2">Selecciona CVs</h6>
+                    <p class="text-muted small">Elige las hojas de vida que quieres evaluar</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3">
+                    <span class="badge bg-primary rounded-pill fs-5">3</span>
+                    <h6 class="mt-2">Ejecuta la evaluacion</h6>
+                    <p class="text-muted small">La IA analizara cada CV y te dara resultados</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

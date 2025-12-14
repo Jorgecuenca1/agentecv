@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Evaluando CVs - AgenteCV{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-lightning-fill"></i> Ejecutando Evaluacion</h2>
+<div class="card mb-4">
+    <div class="card-body bg-light">
+        <h5>{{ session.nombre_sesion }}</h5>
+        <p class="mb-0">Agente: <strong>{{ agent.nombre }}</strong> | Puesto: <strong>{{ agent.puesto_vacante }}</strong></p>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">Progreso de Evaluacion</h5></div>
+    <div class="card-body">
+        <div class="progress mb-3" style="height: 25px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" style="width: 0%">
+                <span id="progressText">0%</span>
+            </div>
+        </div>
+        <div id="evaluationList">
+            {% for resume in resumes %}
+            <div class="d-flex align-items-center justify-content-between p-3 border-bottom" id="resume_{{ resume.pk }}">
+                <div><strong>{{ resume.nombre_completo }}</strong><br><small class="text-muted">{{ resume.titulo_profesional }}</small></div>
+                <div class="status"><span class="badge bg-secondary"><i class="bi bi-hourglass"></i> Pendiente</span></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="card-footer">
+        <button id="startBtn" class="btn btn-primary btn-lg"><i class="bi bi-play-fill"></i> Iniciar Evaluacion con IA</button>
+        <a href="{% url 'complete_session' session.pk %}" id="completeBtn" class="btn btn-success btn-lg" style="display: none;"><i class="bi bi-check-circle"></i> Ver Resultados</a>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const resumes = [{% for r in resumes %}{{ r.pk }},{% endfor %}];
+const sessionPk = {{ session.pk }};
+let completed = 0;
+document.getElementById('startBtn').addEventListener('click', async function() {
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Evaluando...';
+    for (const resumePk of resumes) {
+        await evaluateResume(resumePk);
+        completed++;
+        updateProgress();
+    }
+    document.getElementById('completeBtn').style.display = 'inline-block';
+    this.style.display = 'none';
+});
+async function evaluateResume(resumePk) {
+    const row = document.getElementById('resume_' + resumePk);
+    const status = row.querySelector('.status');
+    status.innerHTML = '<span class="badge bg-warning"><span class="spinner-border spinner-border-sm"></span> Analizando...</span>';
+    try {
+        const response = await fetch('/agents/sessions/' + sessionPk + '/evaluate/' + resumePk + '/');
+        const data = await response.json();
+        if (data.success) {
+            const score = data.data.puntuacion;
+            let badgeClass = score >= 70 ? 'bg-success' : score >= 50 ? 'bg-warning' : 'bg-danger';
+            status.innerHTML = '<span class="badge ' + badgeClass + '">' + score + '/100</span>';
+        } else {
+            status.innerHTML = '<span class="badge bg-danger"><i class="bi bi-x-circle"></i> Error</span>';
+        }
+    } catch (error) {
+        status.innerHTML = '<span class="badge bg-danger"><i class="bi bi-x-circle"></i> Error</span>';
+    }
+}
+function updateProgress() {
+    const percent = Math.round((completed / resumes.length) * 100);
+    document.getElementById('progressBar').style.width = percent + '%';
+    document.getElementById('progressText').textContent = percent + '%';
+}
+</script>
+{% endblock %}

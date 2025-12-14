@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Seleccionar CVs - AgenteCV{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-file-person"></i> Seleccionar Hojas de Vida para Evaluar</h2>
+
+<div class="card mb-4">
+    <div class="card-body bg-light">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5><i class="bi bi-robot"></i> {{ agent.nombre }}</h5>
+                <p class="mb-0 text-muted">{{ agent.puesto_vacante }}</p>
+            </div>
+            <div class="col-md-4 text-end">
+                {% if agent.usar_rag %}
+                <span class="badge bg-info"><i class="bi bi-database"></i> RAG Activado</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Hojas de Vida Disponibles ({{ resumes.count }})</h5>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="selectAll">
+                <label class="form-check-label" for="selectAll">Seleccionar todas</label>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if resumes %}
+            <div class="row g-3">
+                {% for resume in resumes %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="form-check">
+                                <input class="form-check-input resume-check" type="checkbox" 
+                                       name="resumes" value="{{ resume.pk }}" id="resume_{{ resume.pk }}">
+                                <label class="form-check-label" for="resume_{{ resume.pk }}">
+                                    <strong>{{ resume.nombre_completo }}</strong>
+                                </label>
+                            </div>
+                            <p class="text-muted small mb-1">{{ resume.titulo_profesional }}</p>
+                            <p class="mb-0">
+                                <span class="badge bg-secondary">{{ resume.get_nivel_educacion_display }}</span>
+                                <span class="badge bg-primary">{{ resume.anos_experiencia }} anos exp.</span>
+                                <span class="badge bg-info">{{ resume.ciudad }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-center text-muted py-4">No hay hojas de vida disponibles</p>
+            {% endif %}
+        </div>
+        <div class="card-footer">
+            <div class="d-flex justify-content-between align-items-center">
+                <span id="selectedCount" class="text-muted">0 seleccionados</span>
+                <div>
+                    <a href="{% url 'agent_detail' agent.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-play-fill"></i> Iniciar Evaluacion
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('selectAll').addEventListener('change', function() {
+    document.querySelectorAll('.resume-check').forEach(cb => cb.checked = this.checked);
+    updateCount();
+});
+
+document.querySelectorAll('.resume-check').forEach(cb => {
+    cb.addEventListener('change', updateCount);
+});
+
+function updateCount() {
+    const count = document.querySelectorAll('.resume-check:checked').length;
+    document.getElementById('selectedCount').textContent = count + ' seleccionados';
+}
+</script>
+{% endblock %}

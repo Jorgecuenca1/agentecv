@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}{{ resume.nombre_completo }} - AgenteCV{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-person"></i> {{ resume.nombre_completo }}</h2>
+    <a href="{% url 'resume_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Perfil Profesional</h5></div>
+            <div class="card-body"><p>{{ resume.perfil_profesional }}</p></div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Experiencia Laboral</h5></div>
+            <div class="card-body"><p>{{ resume.experiencia_laboral|linebreaks }}</p></div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Formacion Academica</h5></div>
+            <div class="card-body"><p>{{ resume.formacion_academica|linebreaks }}</p></div>
+        </div>
+        {% if resume.certificaciones %}
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Certificaciones</h5></div>
+            <div class="card-body"><p>{{ resume.certificaciones|linebreaks }}</p></div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Informacion de Contacto</h5></div>
+            <div class="card-body">
+                <p><i class="bi bi-envelope"></i> {{ resume.email }}</p>
+                <p><i class="bi bi-telephone"></i> {{ resume.telefono }}</p>
+                <p><i class="bi bi-geo-alt"></i> {{ resume.ciudad }}</p>
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Datos Profesionales</h5></div>
+            <div class="card-body">
+                <p><strong>Titulo:</strong> {{ resume.titulo_profesional }}</p>
+                <p><strong>Educacion:</strong> {{ resume.get_nivel_educacion_display }}</p>
+                <p><strong>Experiencia:</strong> {{ resume.anos_experiencia }} anos</p>
+                <p><strong>Idiomas:</strong> {{ resume.idiomas|default:"No especificado" }}</p>
+                <p><strong>Disponibilidad:</strong> {{ resume.disponibilidad }}</p>
+                {% if resume.pretension_salarial %}<p><strong>Pretension:</strong> ${{ resume.pretension_salarial|floatformat:0 }}</p>{% endif %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Habilidades</h5></div>
+            <div class="card-body">
+                {% for skill in resume.habilidades.split %}
+                <span class="badge bg-primary me-1 mb-1">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar Agente - AgenteCV{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmar Eliminacion</h5></div>
+            <div class="card-body">
+                <p>Estas seguro de eliminar el agente <strong>{{ agent.nombre }}</strong>?</p>
+                <p class="text-muted">Esta accion eliminara todas las evaluaciones asociadas y no se puede deshacer.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Si, Eliminar</button>
+                        <a href="{% url 'agent_detail' agent.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
